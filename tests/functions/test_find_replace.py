@@ -1,6 +1,7 @@
 import numpy as np
 import pandas as pd
 import pytest
+from pandas.testing import assert_series_equal
 
 
 @pytest.fixture
@@ -60,3 +61,28 @@ def test_find_replace_exact_preserves_unmapped_values(df_orders):
     assert df_orders["order"].iloc[0] == "latte"
     assert df_orders["order"].iloc[1] == "lemonade"  # unmapped value preserved
     assert df_orders["order"].iloc[2] == "latte"
+
+
+@pytest.mark.functions
+@pytest.mark.parametrize(
+    "values, mapper",
+    [
+        ([5, 4, 3], {5: 0}),
+        ([True, False], {True: False}),
+        (["a", "b"], {"a": None}),
+        ([1, 2], {1: np.nan}),
+        (["a", "b"], {"a": 1}),
+    ],
+)
+def test_find_replace_exact_matches_pandas(values, mapper):
+    """Exact matching keeps the dtype and replaces with missing values."""
+    result = pd.DataFrame({"a": values}).find_replace(a=mapper)
+    assert_series_equal(result["a"], pd.Series(values, name="a").replace(mapper))
+
+
+@pytest.mark.functions
+def test_find_replace_exact_categorical_new_value():
+    """A categorical column accepts a value that is not a category."""
+    df = pd.DataFrame({"a": pd.Categorical(["a", "b"])})
+    result = df.find_replace(a={"a": "z"})
+    assert result["a"].tolist() == ["z", "b"]

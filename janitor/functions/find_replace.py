@@ -172,9 +172,11 @@ def _find_replace(
         raise ValueError("`match` can only be 'exact' or 'regex'.")
 
     if match.lower() == "exact":
-        df[column_name] = (
-            df[column_name].map(mapper).fillna(df[column_name]).fillna(df[column_name])
-        )
+        values = df[column_name]
+        # `replace` on a categorical cannot introduce a new category
+        if isinstance(values.dtype, pd.CategoricalDtype):
+            values = values.astype(values.cat.categories.dtype)
+        df[column_name] = values.replace(mapper)
     if match.lower() == "regex":
         for k, v in mapper.items():
             condition = df[column_name].str.contains(k, regex=True)

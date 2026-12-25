@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+-   [BUG] `find_replace` with `match="exact"` replaces values with missing values and no longer turns integer columns into float or boolean columns into object. - @M-Colley
+
 ## [v0.32.90] - 2026-12-26
 
 -   [BUG] Selecting a string label together with a non-string one, as in `coalesce("a", 0)`, no longer raises `KeyError` when the columns have mixed types. - PR #1940 @mrdevip15
